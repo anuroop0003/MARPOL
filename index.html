@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>MARPOL Plans & Certificates — Annex I to VI</title>
+<meta name="description" content="Filter MARPOL Annex I–VI plans/manuals and certificates by vessel type and GT. Beautiful Annex cards with your photo." />
+<style>
+  :root{
+    --bg:#0a0f1c; --text:#e8eef9; --muted:#9fb3d1; --accent:#4ac1ff; --accent2:#59ffa0;
+    --card:#111a2d; --stroke:#1f2b44; --chip:#0f182b; --ok:#1fe0a3; --warn:#ffcc66; --bad:#ff6b6b;
+  }
+  html,body{background:var(--bg);color:var(--text);font:15px/1.45 system-ui,Segoe UI,Roboto,Helvetica,Arial,sans-serif;margin:0}
+  a{color:var(--accent)}
+  header{padding:20px 16px;border-bottom:1px solid var(--stroke);background:linear-gradient(180deg,rgba(74,193,255,.12),rgba(0,0,0,0))}
+  h1{font-size:22px;margin:0 0 6px}
+  small{color:var(--muted)}
+  main{max-width:1200px;margin:0 auto;padding:16px}
+  .grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(350px,1fr))}
+  .card{background:var(--card);border:1px solid var(--stroke);border-radius:14px;overflow:hidden;position:relative}
+  .card .media{height:2px;background:#091021 url("image.png") center/cover no-repeat;filter:saturate(0.95) contrast(1.05)}
+  .card .scrim{position:absolute;inset:0;height:2px;background:linear-gradient(180deg,rgba(10,15,28,.25),rgba(10,15,28,.85))}
+  .card h2{font-size:16px;margin:10px 14px 4px}
+  .card .annexTag{color:#bfe2ff;font-weight:700}
+  .card .body{padding:10px 14px 14px}
+  .list{margin:0;padding-left:18px}
+  .list li{margin:6px 0}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .chip{background:var(--chip);color:var(--muted);border:1px solid var(--stroke);border-radius:999px;padding:4px 8px;font-size:12px}
+  .ok{color:var(--ok)} .warn{color:var(--warn)} .bad{color:var(--bad)} .muted{color:var(--muted)}
+  .panel{background:var(--card);border:1px solid var(--stroke);border-radius:14px;padding:14px}
+  label{display:block;font-weight:600;margin:8px 0 6px}
+  input,select{width:100%;background:#0c152a;color:var(--text);border:1px solid var(--stroke);border-radius:10px;padding:10px}
+  .row{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+  .btns{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}
+  button{cursor:pointer;border:0;border-radius:10px;padding:10px 14px;font-weight:700;background:var(--accent);color:#001322}
+  button.secondary{background:#0c152a;color:var(--text);border:1px solid var(--stroke)}
+  .subtle{font-size:12px;color:var(--muted);margin-top:6px}
+  .divider{height:1px;background:var(--stroke);margin:12px 0}
+  footer{color:var(--muted);padding:16px;text-align:center;border-top:1px solid var(--stroke);margin-top:16px}
+  .certBox{background:linear-gradient(180deg,rgba(90,149,255,.12),rgba(0,0,0,0));border-left:3px solid var(--accent);padding:10px;border-radius:10px;margin-top:8px}
+  .planBox{background:linear-gradient(180deg,rgba(89,255,160,.10),rgba(0,0,0,0));border-left:3px solid var(--accent2);padding:10px;border-radius:10px;margin-top:8px}
+  .badge{display:inline-block;font-size:11px;border:1px solid var(--stroke);background:#0d1528;border-radius:999px;padding:3px 8px;margin:2px 6px 0 0}
+  .pill{display:inline-block;margin:4px 6px 0 0;padding:4px 8px;border-radius:999px;background:#0e1627;border:1px solid var(--stroke);color:var(--muted);font-size:12px}
+  .tag{font-weight:700;color:#bfe2ff}
+  .fadeIn{animation:fade .28s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+  .error{color:#ff7b7b;font-size:13px;margin-top:6px}
+  /* Visibility utility */
+  .hidden{display:none}
+</style>
+</head>
+<body>
+<header>
+  <h1>MARPOL Plans & Certificates — Annex I to VI</h1>
+  <small>Pick a vessel type and enter GT. One card per Annex will show the correct <b>plans/manuals</b> and <b>certificates</b> for your scenario.</small>
+</header>
+
+<main>
+  <!-- Controls (only Vessel Type + GT; both mandatory) -->
+  <section class="panel fadeIn">
+    <div class="row">
+      <div>
+        <label for="vtype">Vessel Type <span class="muted">(required)</span></label>
+        <select id="vtype" required>
+          <option value="" disabled selected>— Select vessel type —</option>
+          <optgroup label="Cargo">
+            <option>Oil Tanker</option>
+            <option>Chemical Tanker / NLS Tanker</option>
+            <option>Bulk Carrier</option>
+            <option>General Cargo Ship</option>
+            <option>Refrigerated Cargo Carrier</option>
+            <option>Combination Carrier</option>
+            <option>Containership</option>
+            <option>Gas Carrier</option>
+            <option>LNG Carrier</option>
+            <option>Ro‑Ro Cargo Ship</option>
+            <option>Ro‑Ro Cargo Ship (Vehicle Carrier)</option>
+          </optgroup>
+          <optgroup label="Passenger">
+            <option>Passenger Ship</option>
+            <option>Ro‑Ro Passenger Ship</option>
+            <option>Cruise Passenger Ship</option>
+          </optgroup>
+        </select>
+      </div>
+      <div>
+        <label for="gt">Gross Tonnage (GT) <span class="muted">(required)</span></label>
+        <input id="gt" type="number" min="1" step="1" placeholder="e.g., 65000" required />
+      </div>
+    </div>
+
+    <div class="btns">
+      <button id="btnGo" title="Compute and show applicability">Show Applicability</button>
+      <button id="btnReset" class="secondary" title="Clear inputs">Reset</button>
+    </div>
+    <div id="formError" class="error" style="display:none;"></div>
+    <div class="subtle"></div>
+  </section>
+
+  <!-- Annex cards (hidden until valid inputs) -->
+  <section id="annexGrid" class="grid hidden" aria-live="polite"></section>
+
+  <!-- Certificates summary (hidden until valid inputs) -->
+  <section class="panel fadeIn hidden" id="certSummary">
+    <h2>Certificates — (Annex I to VI)</h2>
+    <div class="certBox" id="certBox"></div>
+  </section>
+</main>
+
+<footer>
+  © 2026 • Built from your dataset. Logic aligned with MARPOL thresholds you provided.
+</footer>
+
+<script>
+/* ------------------------------ Data Model ------------------------------ */
+const DATA = {
+  annexes: [
+    {
+      id: "I",
+      title: "Annex I — Oil Pollution",
+      items: [
+        {
+          key: "SOPEP",
+          name: "SOPEP – Shipboard Oil Pollution Emergency Plan",
+          applicability: "Oil tankers ≥150 GT and all other ships ≥400 GT",
+          basis: "MARPOL 73/78, Annex I, Regulation 37; IMO Guidelines for the Development of Shipboard Oil Pollution Emergency Plans, Resolution MEPC.54(32) as amended by MEPC.86(44)",
+          note: "A SOPEP may be combined with the Annex II NLS emergency plan into a single SMPEP if Annex II also applies."
+        },
+        {
+          key: "COW",
+          name: "Crude Oil Washing (COW) – Operations & Equipment Manual",
+          applicability: "Mandatory for new crude oil tankers of 20,000 DWT and above delivered after 1 June 1982",
+          basis: "MARPOL 73/78 Annex I, Regulations 33 and 35; Revised Specifications for the Design, Operation and Control of Crude Oil Washing Systems, Resolution A.446(XI) as amended",
+          note: "Check crude cargo, DWT ≥20,000 and delivery date ≥1 Jun 1982."
+        },
+        {
+          key: "ODME",
+          name: "Oil Discharge Monitoring and Control System Operations Manual (ODME)",
+          applicability: "Oil tankers ≥150 GT",
+          basis: "MARPOL 73/78, Annex I, Regulations 31.1 and 31.4; IMO Resolution MEPC.108(49) as amended by MEPC.240(65) and MEPC.1/Circ.858",
+          note: ""
+        },
+        {
+          key: "STS",
+          name: "Ship-to-Ship (STS) Transfer Operation Plan",
+          applicability: "Oil tankers of 150 gross tonnage and above",
+          basis: "MARPOL 73/78 Annex I, Regulations 40, 41 and 42 as revised by IMO Resolution MEPC.186(59); in conjunction with IMO “Manual on Oil Pollution, Section I, Prevention” (as amended by MEPC 61/8/1) and the CDI, ICS & OCIMF ‘Ship to Ship Transfer Guide for Petroleum, Chemical and Liquefied Gases’, 1st edition 2013",
+          note: ""
+        }
+      ]
+    },
+    {
+      id: "II",
+      title: "Annex II — Noxious Liquid Substances (NLS)",
+      items: [
+        {
+          key: "SMPEP",
+          name: "SMPEP – Shipboard Marine Pollution Emergency Plan (Oil and/or NLS)",
+          applicability: "Oil tankers, chemical tankers, and any ship carrying noxious liquid substances (NLS) in bulk, ≥150 GT",
+          basis: "MARPOL 73/78, Annex I Regulation 37 and Annex II Regulation 17; IMO Guidelines for the Development of Shipboard Marine Pollution Emergency Plans for Oil and/or Noxious Liquid Substances, Resolution MEPC.85(44)",
+          note: ""
+        }
+      ]
+    },
+    {
+      id: "III",
+      title: "Annex III — Harmful Substances in Packaged Form",
+      items: [
+        {
+          key: "IMDG",
+          name: "No shipboard plan requiring approval under Annex III",
+          applicability: "NA",
+          basis: "NA",
+          note: "Compliance is via IMDG ‘Marine Pollutant’ documentation, marking/labeling and special list/manifest (documentary controls, not an approved plan)."
+        }
+      ]
+    },
+    {
+      id: "IV",
+      title: "Annex IV — Sewage",
+      items: [
+        {
+          key: "SEW",
+          name: "No plan requiring approval",
+          applicability: "Note:",
+          basis: "MARPOL Annex IV requires ISPP certification and compliant equipment – STP / comminuting & disinfecting / holding tank – but no shipboard plan approval is specified)",
+          note: "Heads‑up: IMO has discussed a future Sewage Management Plan concept, but this is not yet a mandatory MARPOL approval item"
+        }
+      ]
+    },
+    {
+      id: "V",
+      title: "Annex V — Garbage",
+      items: [
+        {
+          key: "GMP",
+          name: "Garbage Management Plan (GMP)",
+          applicability: "Mandatory for Cargo & Tanker Vessels (Oil Tanker; Chemical/NLS Tanker; Bulk Carrier; General Cargo Ship; Refrigerated Cargo Carrier; Combination Carrier; Containership; Gas Carrier; LNG Carrier; Ro‑Ro Cargo Ship; Ro‑Ro Cargo Ship (Vehicle Carrier)) and for Passenger Vessels (Passenger Ship; Ro‑Ro Passenger Ship; Cruise Passenger Ship) of 100 gross tonnage or certified to carry ≥15 persons.",
+          basis: "MARPOL 73/78, Annex V as amended by revised Annex V, Regulation 10; IMO Guidelines for the Development of Garbage Management Plans, Resolution MEPC.220(63)",
+          note: "Record book and placards also apply where required."
+        }
+      ]
+    },
+    {
+      id: "VI",
+      title: "Annex VI — Air Pollution & Energy Efficiency",
+      items: [
+        {
+          key: "SEEMP1",
+          name: "SEEMP Part I – Ship Energy Efficiency Management Plan",
+          applicability: "Ships ≥400 GT",
+          basis: "MARPOL Annex VI, Regulation 26; 2022 Guidelines for the Development of a Ship Energy Efficiency Management Plan (SEEMP), IMO Resolution MEPC.346(78)",
+          note: "Carried on board and verified; MARPOL text does not call for approval—just carriage and verification."
+        },
+        {
+          key: "SEEMP2",
+          name: "SEEMP Part II – IMO DCS Fuel Oil Data Collection Plan",
+          applicability: "Cargo & Tanker vessels list above, and Passenger Vessels list; Cruise Passenger Ship ≥5,000 GT",
+          basis: "Regulation 26.2 of Annex VI (as amended) of MARPOL 73/78; taking into account IMO Resolution MEPC.395(82)",
+          note: "The fuel‑oil data collection plan must be confirmed/verified by the Administration/RO before reporting."
+        },
+        {
+          key: "SEEMP3",
+          name: "SEEMP Part III – CII Plan",
+          applicability: "Cargo & Tanker vessels list above, and Passenger Vessels list; Cruise Passenger Ship ≥5,000 GT",
+          basis: "Regulation 26.3.1 of Annex VI (as amended) of MARPOL 73/78; IMO Resolution MEPC.346(78) – 2022 SEEMP Guidelines",
+          note: "CII methodology/targets/implementation & corrective‑action plan must be confirmed/verified by the Administration/RO."
+        },
+        {
+          key: "VOC",
+          name: "Volatile Organic Compounds (VOC) Management Plan",
+          applicability: "Crude oil tankers",
+          basis: "MARPOL 73/78 Annex VI, Regulation 15.6 as revised by IMO Res. MEPC.176(58) & MEPC.328(76), and IMO Res. MEPC.185(59)",
+          note: "Tankers carrying crude oil must have a VOC management plan approved by the Administration (and implement it where applicable)."
+        },
+        {
+          key: "EEXI",
+          name: "EEXI Technical File & OMM (incl. EPL/ShaPoLi where used)",
+          applicability: "All cargo & tanker vessels and passenger vessels ≥400 GT (where EEXI applies)",
+          basis: "MARPOL 73/78, Annex VI, Chapter 4, Regulations 23 and 25 on EEXI; IMO Res. MEPC.350(78) (2022 Guidelines on the method of calculation of the attained EEXI); IMO Res. MEPC.351(78) (2022 Guidelines on survey and certification of the attained EEXI); IMO Res. MEPC.335(76) (2021 Guidelines on the shaft/engine power limitation system), as amended by MEPC.375(80) and MEPC.390(81).",
+          note: ""
+        }
+      ]
+    }
+  ],
+  certs: {
+    I: [{name:"International Oil Pollution Prevention (IOPP) Certificate"}],
+    II: [
+      {name:"International Pollution Prevention Certificate for the Carriage of Noxious Liquid Substances in Bulk (NLS Certificate)"},
+      {name:"International Certificate of Fitness (CoF) for the Carriage of Dangerous Chemicals in Bulk (IBC Code ships)"}
+    ],
+    III: [{name:"No certificate is issued under Annex III — compliance via IMDG packing/marking/labeling/documentation"}],
+    IV: [{name:"International Sewage Pollution Prevention (ISPP) Certificate"}],
+    V: [{name:"No certificate is issued under Annex V (plan/record book requirements apply, not a certificate)"}],
+    VI: [
+      {name:"International Air Pollution Prevention (IAPP) Certificate"},
+      {name:"International Energy Efficiency (IEE) Certificate"},
+      {name:"Statement of Compliance – Fuel Oil Consumption Reporting (DCS)"},
+      {name:"Statement of Compliance – Operational Carbon Intensity Rating (CII)"},
+      {name:"International Air Pollution Prevention Exemption Certificate for Unmanned Non‑Self‑Propelled Barges"}
+    ]
+  }
+};
+
+/* CII/DCS in-scope ship types */
+const CII_TYPES = new Set([
+  "Oil Tanker","Chemical Tanker / NLS Tanker","Bulk Carrier","General Cargo Ship",
+  "Refrigerated Cargo Carrier","Combination Carrier","Containership","Gas Carrier","LNG Carrier",
+  "Ro‑Ro Cargo Ship","Ro‑Ro Cargo Ship (Vehicle Carrier)",
+  "Passenger Ship",
+  "Ro‑Ro Passenger Ship","Cruise Passenger Ship"
+]);
+
+/* ------------------------------ Rendering ------------------------------ */
+const annexGrid = document.getElementById("annexGrid");
+const certBox   = document.getElementById("certBox");
+const formError = document.getElementById("formError");
+const certPanel = document.getElementById("certSummary");
+
+/* Show/hide results helper */
+function setResultsVisibility(show){
+  if (show){
+    annexGrid.classList.remove("hidden");
+    certPanel.classList.remove("hidden");
+  } else {
+    annexGrid.classList.add("hidden");
+    certPanel.classList.add("hidden");
+    annexGrid.innerHTML = "";
+    certBox.innerHTML = "";
+  }
+}
+
+/**
+ * Render annex cards.
+ * Skips an annex entirely if BOTH plans & certificates are empty.
+ * @returns {number} count of cards rendered
+ */
+function renderCards(results){
+  annexGrid.innerHTML = "";
+  let shownCount = 0;
+
+  DATA.annexes.forEach(ax => {
+    const plans = (results.plans[ax.id] || []).filter(Boolean);
+    const certs = (results.certs[ax.id] || []).filter(Boolean);
+
+    // Skip annex if both are empty (your requested behavior)
+    if (plans.length === 0 && certs.length === 0) return;
+
+    const el = document.createElement("article");
+    el.className = "card fadeIn";
+    el.innerHTML = `
+      <div class="media" role="img" aria-label="${escapeHtml(ax.title)}"></div>
+      <div class="scrim"></div>
+      <h2><span class="annexTag">${escapeHtml(ax.title)}</span></h2>
+      <div class="body">
+        <div class="planBox">
+          <b>Plans &amp; Manuals</b>
+          <ul class="list">${
+            (plans.length?plans:[])
+              .map(p => `
+                <li>
+                  ${escapeHtml(p.name)}<br/>
+                  <span class="muted">${escapeHtml(p.applicability)}</span><br/>
+                  <span class="subtle">${escapeHtml(p.basis)}</span>${
+                    p.note?`<br/><span class="subtle">${escapeHtml(p.note)}</span>`:""
+                  }
+                </li>`).join("") || ``
+          }</ul>
+        </div>
+        <div class="certBox">
+          <b>Certificates</b>
+          <ul class="list">${
+            (certs.length?certs:[]).map(c => `<li>${escapeHtml(c.name)}</li>`).join("")
+          }</ul>
+        </div>
+        <div class="chips">
+          <span class="chip">Annex ${ax.id}</span>
+          <span class="chip">${plans.length} plan(s)</span>
+          <span class="chip">${certs.length} certificate(s)</span>
+        </div>
+      </div>
+    `;
+    annexGrid.appendChild(el);
+    shownCount++;
+  });
+
+  return shownCount;
+}
+
+/**
+ * Render the certificate summary.
+ * Skips annex rows that have no certificates.
+ * @returns {boolean} true if any certificates were rendered
+ */
+function renderCertSummary(allCerts){
+  const lines = [];
+  const annexOrder = ["I","II","III","IV","V","VI"];
+  let any = false;
+
+  for(const annexId of annexOrder){
+    const list = (allCerts[annexId] || []).filter(Boolean);
+    if (list.length === 0) continue; // skip empty certificate groups
+
+    const title = DATA.annexes.find(a=>a.id===annexId)?.title || `Annex ${annexId}`;
+    lines.push(`
+      <div class="badge">Annex ${annexId}</div> <b>${escapeHtml(title)}</b>
+      <div class="chips">${
+        list.map(c => `<span class="pill">${escapeHtml(c.name)}</span>`).join("")
+      }</div>
+      <div class="divider"></div>
+    `);
+    any = true;
+  }
+  certBox.innerHTML = lines.join("");
+
+  // Show/hide certificate panel based on content
+  if (!any) {
+    certPanel.classList.add("hidden");
+  } else {
+    certPanel.classList.remove("hidden");
+  }
+  return any;
+}
+
+/* -------------------------- Applicability logic ------------------------- */
+function compute(){
+  const typeSel  = document.getElementById("vtype");
+  const gtInput  = document.getElementById("gt");
+
+  const type = typeSel.value || "";
+  const gt   = Number(gtInput.value || 0);
+
+  // Basic validation (both fields mandatory)
+  const errs = [];
+  if(!type) errs.push("Please select a Vessel Type.");
+  if(!gt || gt < 1) errs.push("Please enter a valid Gross Tonnage (GT) ≥ 1.");
+  formError.style.display = errs.length ? "block" : "none";
+  formError.innerHTML = errs.join("<br/>");
+  if (errs.length) {
+    return { ok:false, plans:{I:[],II:[],III:[],IV:[],V:[],VI:[]}, certs:{I:[],II:[],III:[],IV:[],V:[],VI:[]}};
+  }
+
+  const isOilTanker  = (type==="Oil Tanker" || type==="Combination Carrier");
+  const isChemTanker = type==="Chemical Tanker / NLS Tanker";
+  const inCII        = CII_TYPES.has(type);
+
+  const plans = {I:[],II:[],III:[],IV:[],V:[],VI:[]};
+  const certs = {I:[],II:[],III:[],IV:[],V:[],VI:[]};
+
+  /* ---------- Plans ---------- */
+  // Annex I
+  if ((isOilTanker && gt>=150) || (!isOilTanker && gt>=400)) pushIfFound(plans.I, findItem("I","SOPEP"));
+  if (isOilTanker) {
+    pushIfFound(plans.I, findItem("I","ODME"));
+    pushIfFound(plans.I, findItem("I","STS"));
+    pushIfFound(plans.I, findItem("I","COW")); // crude cargo, DWT & build date conditions (note text)
+  }
+
+  // Annex II — Chemical Tankers ≥150 GT
+  if (isChemTanker && gt>=150) pushIfFound(plans.II, findItem("II","SMPEP"));
+
+  // Annex IV — informational (no approved plan). Show for ≥400 GT (ISPP applies).
+  if (gt>=400) pushIfFound(plans.IV, findItem("IV","SEW"));
+
+  // Annex V — GMP (≥100 GT or ≥15 persons). Using GT threshold only.
+  if (gt>=100) pushIfFound(plans.V, findItem("V","GMP"));
+
+  // Annex VI
+  if (gt>=400) {
+    pushIfFound(plans.VI, findItem("VI","SEEMP1"));
+    pushIfFound(plans.VI, findItem("VI","EEXI"));
+  }
+  if (gt>=5000 && inCII) {
+    pushIfFound(plans.VI, findItem("VI","SEEMP2"));
+    pushIfFound(plans.VI, findItem("VI","SEEMP3"));
+  }
+  if (isOilTanker) pushIfFound(plans.VI, findItem("VI","VOC")); // crude-only applicability as per note
+
+  /* ---------- Certificates ---------- */
+  // Annex I – IOPP
+  if ((isOilTanker && gt>=150) || (!isOilTanker && gt>=400)) pushIfFound(certs.I, DATA.certs.I[0]);
+
+  // Annex II – NLS Cert & CoF for chemical tankers
+  if (isChemTanker) {
+    pushIfFound(certs.II, DATA.certs.II[0]); // NLS Certificate
+    pushIfFound(certs.II, DATA.certs.II[1]); // CoF (IBC ships)
+  }
+
+  // Annex IV – ISPP (≥400 GT)
+  if (gt>=400) pushIfFound(certs.IV, DATA.certs.IV[0]);
+
+  // Annex VI – IAPP, IEE (≥400 GT)
+  if (gt>=400) {
+    pushIfFound(certs.VI, DATA.certs.VI[0]);
+    pushIfFound(certs.VI, DATA.certs.VI[1]);
+  }
+  // DCS/CII SoC (≥5,000 GT & in-scope type)
+  if (gt>=5000 && inCII) {
+    pushIfFound(certs.VI, DATA.certs.VI[2]);
+    pushIfFound(certs.VI, DATA.certs.VI[3]);
+  }
+
+  return { ok:true, plans, certs };
+
+  function findItem(axId, key){
+    const ax = DATA.annexes.find(a=>a.id===axId);
+    if(!ax) return undefined;
+    const it = ax.items.find(i=>i.key===key);
+    return it ? {...it} : it;
+  }
+  function pushIfFound(arr, obj){ if (obj) arr.push(obj); }
+}
+
+/* ------------------------------ Utilities ------------------------------ */
+function escapeHtml(s){
+  return String(s).replace(/[&<>\"']/g, m=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+}
+
+/* ------------------------------ Wiring ------------------------------ */
+function runAndRender(){
+  const res = compute();
+  if (!res.ok){
+    setResultsVisibility(false);
+    return;
+  }
+
+  const cardsShown = renderCards(res);
+  const anyCerts   = renderCertSummary(res.certs);
+
+  // Only show grid if at least one annex card exists
+  if (cardsShown > 0) {
+    annexGrid.classList.remove("hidden");
+  } else {
+    annexGrid.classList.add("hidden");
+  }
+
+  // Show/hide cert panel is handled inside renderCertSummary
+
+  // If neither cards nor certs exist, hide everything
+  if (cardsShown === 0 && !anyCerts) {
+    setResultsVisibility(false);
+    return;
+  }
+
+  // Smooth scroll to results
+  const top = document.getElementById("annexGrid").offsetTop - 12;
+  window.scrollTo({top, behavior:"smooth"});
+}
+
+/* Buttons */
+document.getElementById("btnGo").addEventListener("click", () =>{
+  runAndRender();
+});
+document.getElementById("btnReset").addEventListener("click", () =>{
+  document.getElementById("vtype").value="";
+  document.getElementById("gt").value="";
+  formError.style.display="none";
+  formError.textContent="";
+  setResultsVisibility(false); // hide everything on reset
+});
+
+/* Enter key triggers calculation in GT box */
+["gt"].forEach(id=>{
+  document.getElementById(id).addEventListener("keydown", e=>{
+    if(e.key==="Enter"){ e.preventDefault(); runAndRender(); }
+  });
+});
+
+/* Initial state: hidden (do not pre-render) */
+setResultsVisibility(false);
+</script>
+</body>
+</html>
